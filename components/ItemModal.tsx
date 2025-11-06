@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Dialog,
   Button,
@@ -8,17 +8,18 @@ import {
   Textarea,
   FormControl,
   Checkbox,
-} from '@primer/react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import type { Item } from '@/types';
+  Box,
+} from "@primer/react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import type { Item } from "@/types";
 
 const itemSchema = z.object({
   title: z
     .string()
-    .min(1, 'Título é obrigatório')
-    .max(200, 'Título muito longo'),
+    .min(1, "Título é obrigatório")
+    .max(200, "Título muito longo"),
   content: z.string().optional(),
   is_public: z.boolean().optional(),
 });
@@ -46,12 +47,13 @@ export function ItemModal({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ItemFormData>({
     resolver: zodResolver(itemSchema),
     defaultValues: {
-      title: item?.title || '',
-      content: item?.content || '',
+      title: item?.title || "",
+      content: item?.content || "",
       is_public: item?.is_public || false,
     },
   });
@@ -59,8 +61,8 @@ export function ItemModal({
   useEffect(() => {
     if (isOpen) {
       reset({
-        title: item?.title || '',
-        content: item?.content || '',
+        title: item?.title || "",
+        content: item?.content || "",
         is_public: item?.is_public || false,
       });
     }
@@ -83,14 +85,14 @@ export function ItemModal({
       aria-labelledby="item-dialog-title"
     >
       <Dialog.Header id="item-dialog-title">
-        {item ? 'Editar item' : 'Novo item'}
+        {item ? "Editar item" : "Novo item"}
       </Dialog.Header>
       <form onSubmit={handleSubmit(handleFormSubmit)}>
         <Box padding={3}>
           <FormControl required>
             <FormControl.Label>Título</FormControl.Label>
             <TextInput
-              {...register('title')}
+              {...register("title")}
               block
               placeholder="Digite um título curto"
               autoFocus
@@ -105,7 +107,7 @@ export function ItemModal({
           <FormControl sx={{ marginTop: 3 }}>
             <FormControl.Label>Descrição</FormControl.Label>
             <Textarea
-              {...register('content')}
+              {...register("content")}
               block
               placeholder="Descreva os detalhes..."
               rows={6}
@@ -117,11 +119,20 @@ export function ItemModal({
             )}
           </FormControl>
 
-          {allowPublic && moduleKey === 'thoughts' && (
+          {allowPublic && moduleKey === "thoughts" && (
             <FormControl sx={{ marginTop: 3 }}>
-              <Checkbox {...register('is_public')}>
-                Tornar público (visível para outros usuários)
-              </Checkbox>
+              <Controller
+                name="is_public"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <Checkbox
+                    checked={value}
+                    onChange={(e) => onChange(e.target.checked)}
+                  >
+                    Tornar público (visível para outros usuários)
+                  </Checkbox>
+                )}
+              />
             </FormControl>
           )}
         </Box>
@@ -129,24 +140,21 @@ export function ItemModal({
         <Box
           padding={3}
           sx={{
-            display: 'flex',
-            justifyContent: 'flex-end',
+            display: "flex",
+            justifyContent: "flex-end",
             gap: 2,
-            borderTop: '1px solid',
-            borderColor: 'border.default',
+            borderTop: "1px solid",
+            borderColor: "border.default",
           }}
         >
           <Button type="button" onClick={handleClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Salvando...' : 'Salvar'}
+            {isSubmitting ? "Salvando..." : "Salvar"}
           </Button>
         </Box>
       </form>
     </Dialog>
   );
 }
-
-// Re-export Box for the form
-import { Box } from '@primer/react';

@@ -46,10 +46,11 @@ CREATE TABLE modules_definitions (
   created_at timestamptz DEFAULT now()
 );
 
--- Public read access (no RLS needed - allow all to read)
+-- Enable RLS
 ALTER TABLE
   modules_definitions ENABLE ROW LEVEL SECURITY;
 
+-- Policies
 CREATE POLICY "Anyone can view modules" ON modules_definitions FOR
 SELECT
   USING (true);
@@ -120,7 +121,7 @@ CREATE TABLE items (
   updated_at timestamptz DEFAULT now()
 );
 
--- Create index for faster queries
+-- Create indexes
 CREATE INDEX items_user_date_idx ON items(user_id, date);
 
 CREATE INDEX items_module_idx ON items(module_key);
@@ -132,7 +133,6 @@ ALTER TABLE
 -- Policies
 CREATE POLICY "Users can manage own items" ON items USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
--- Public items can be read by anyone
 CREATE POLICY "Public items are viewable by everyone" ON items FOR
 SELECT
   USING (is_public = true);
@@ -155,8 +155,6 @@ CREATE POLICY "Anyone can view categories" ON categories FOR
 SELECT
   USING (true);
 
--- Only authenticated users with admin claim can insert/update
--- For MVP, categories will be seeded via SQL
 -- Insert default categories
 INSERT INTO
   categories (code, description)
@@ -190,7 +188,7 @@ CREATE TABLE transactions (
   updated_at timestamptz DEFAULT now()
 );
 
--- Create index for faster queries
+-- Create indexes
 CREATE INDEX transactions_user_date_idx ON transactions(user_id, date);
 
 CREATE INDEX transactions_type_idx ON transactions(type);
@@ -199,7 +197,6 @@ CREATE INDEX transactions_type_idx ON transactions(type);
 ALTER TABLE
   transactions ENABLE ROW LEVEL SECURITY;
 
--- Policies
 CREATE POLICY "Users can manage own transactions" ON transactions USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 -- ============================================================================
@@ -213,7 +210,7 @@ RETURN NEW;
 
 END;
 
-$ $ language 'plpgsql';
+$ $ LANGUAGE plpgsql;
 
 -- Create triggers for updated_at
 CREATE TRIGGER update_profiles_updated_at BEFORE
@@ -281,7 +278,6 @@ INSERT
 -- ============================================================================
 -- GRANT PERMISSIONS
 -- ============================================================================
--- Grant necessary permissions to authenticated users
 GRANT USAGE ON SCHEMA public TO authenticated;
 
 GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;

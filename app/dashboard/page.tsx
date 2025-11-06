@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Box, Spinner } from '@primer/react';
-import { useAuth } from '@/lib/auth-context';
-import { Header } from '@/components/Header';
-import { Sidebar } from '@/components/Sidebar';
-import { DatePicker } from '@/components/DatePicker';
-import { ModuleCard } from '@/components/ModuleCard';
-import { FinanceModule } from '@/components/FinanceModule';
-import { ItemModal } from '@/components/ItemModal';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Box, Spinner } from "@primer/react";
+import { useAuth } from "@/lib/auth-context";
+import { Header } from "@/components/Header";
+import { Sidebar } from "@/components/Sidebar";
+import { DatePicker } from "@/components/DatePicker";
+import { ModuleCard } from "@/components/ModuleCard";
+import { FinanceModule } from "@/components/FinanceModule";
+import { ItemModal } from "@/components/ItemModal";
 import {
   useModulesDefinitions,
   useUserModules,
@@ -22,19 +22,23 @@ import {
   useCreateTransaction,
   useDeleteTransaction,
   calculateFinanceSummary,
-} from '@/lib/queries';
-import { toDateString, getCurrentDate } from '@/lib/date';
-import styled from 'styled-components';
-import type { Item, ModuleDefinition } from '@/types';
+} from "@/lib/queries";
+import { toDateString, getCurrentDate } from "@/lib/date";
+import styled from "styled-components";
+import type { Item, ModuleDefinition } from "@/types";
 
 const Main = styled.main<{ $sidebarOpen: boolean }>`
   margin-left: 0;
   padding: var(--space-4);
   min-height: calc(100vh - 60px);
   background: var(--color-canvas-subtle);
+  max-width: 100vw;
+  overflow-x: hidden;
+  width: 100%;
 
   @media (min-width: 769px) {
     margin-left: 260px;
+    max-width: calc(100vw - 260px);
   }
 `;
 
@@ -45,12 +49,14 @@ const DashboardHeader = styled.div`
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-border-muted);
+  max-width: 100%;
 `;
 
 const ModulesGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-3);
+  max-width: 100%;
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(2, 1fr);
@@ -70,7 +76,7 @@ export default function DashboardPage() {
     isOpen: boolean;
     moduleKey: string;
     item: Item | null;
-  }>({ isOpen: false, moduleKey: '', item: null });
+  }>({ isOpen: false, moduleKey: "", item: null });
 
   const dateString = toDateString(selectedDate);
 
@@ -89,7 +95,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/login');
+      router.push("/login");
     }
   }, [user, authLoading, router]);
 
@@ -97,10 +103,10 @@ export default function DashboardPage() {
     return (
       <Box
         sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "100vh",
         }}
       >
         <Spinner size="large" />
@@ -131,7 +137,7 @@ export default function DashboardPage() {
   };
 
   const handleDeleteItem = async (item: Item) => {
-    if (confirm('Tem certeza que deseja excluir este item?')) {
+    if (confirm("Tem certeza que deseja excluir este item?")) {
       await deleteItemMutation.mutateAsync(item.id);
     }
   };
@@ -165,7 +171,7 @@ export default function DashboardPage() {
         is_public: data.is_public || false,
       });
     }
-    setModalState({ isOpen: false, moduleKey: '', item: null });
+    setModalState({ isOpen: false, moduleKey: "", item: null });
   };
 
   const handleSaveTransaction = async (data: any) => {
@@ -176,7 +182,7 @@ export default function DashboardPage() {
   };
 
   const handleDeleteTransaction = async (transaction: any) => {
-    if (confirm('Tem certeza que deseja excluir esta transação?')) {
+    if (confirm("Tem certeza que deseja excluir esta transação?")) {
       await deleteTransactionMutation.mutateAsync(transaction.id);
     }
   };
@@ -196,7 +202,7 @@ export default function DashboardPage() {
 
         <ModulesGrid>
           {visibleModules
-            .filter((module) => module.key !== 'finance')
+            .filter((module) => module.key !== "finance")
             .map((module) => (
               <ModuleCardWrapper
                 key={module.key}
@@ -211,7 +217,7 @@ export default function DashboardPage() {
             ))}
         </ModulesGrid>
 
-        {visibleModules.some((m) => m.key === 'finance') && (
+        {visibleModules.some((m) => m.key === "finance") && (
           <FinanceModuleWrapper
             userId={user.id}
             dateString={dateString}
@@ -226,12 +232,12 @@ export default function DashboardPage() {
       <ItemModal
         isOpen={modalState.isOpen}
         onClose={() =>
-          setModalState({ isOpen: false, moduleKey: '', item: null })
+          setModalState({ isOpen: false, moduleKey: "", item: null })
         }
         onSave={handleSaveItem}
         item={modalState.item}
         moduleKey={modalState.moduleKey}
-        allowPublic={modalState.moduleKey === 'thoughts'}
+        allowPublic={modalState.moduleKey === "thoughts"}
       />
     </>
   );
@@ -264,7 +270,7 @@ function ModuleCardWrapper({
       onAddClick={onAddClick}
       onEditClick={onEditClick}
       onDeleteClick={onDeleteClick}
-      onToggleComplete={module.key === 'tasks' ? onToggleComplete : undefined}
+      onToggleComplete={module.key === "tasks" ? onToggleComplete : undefined}
     />
   );
 }

@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { Box, Heading, Button, Text, Checkbox, Label } from '@primer/react';
+import { Box, Heading, Button, Text, Checkbox, Label } from "@primer/react";
 import {
   PlusIcon,
   PencilIcon,
   TrashIcon,
   CheckIcon,
-} from '@primer/octicons-react';
-import styled from 'styled-components';
-import type { Item, ModuleDefinition } from '@/types';
+} from "@primer/octicons-react";
+import styled from "styled-components";
+import type { Item, ModuleDefinition } from "@/types";
 
 const Card = styled(Box)`
   background: var(--color-canvas-default);
@@ -17,6 +17,8 @@ const Card = styled(Box)`
   padding: var(--space-3);
   margin-bottom: var(--space-3);
   box-shadow: var(--shadow-sm);
+  max-width: 100%;
+  overflow: hidden;
 `;
 
 const CardHeader = styled.div`
@@ -38,6 +40,8 @@ const ItemsList = styled.div`
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  max-width: 100%;
+  overflow: hidden;
 `;
 
 const ItemRow = styled.div`
@@ -47,6 +51,8 @@ const ItemRow = styled.div`
   padding: var(--space-2);
   border-radius: var(--radius-1);
   transition: background 0.15s ease;
+  max-width: 100%;
+  overflow: hidden;
 
   &:hover {
     background: var(--color-canvas-subtle);
@@ -60,9 +66,9 @@ const ItemContent = styled.div`
 
 const ItemTitle = styled(Text)<{ $completed: boolean }>`
   font-weight: 500;
-  text-decoration: ${(props) => (props.$completed ? 'line-through' : 'none')};
+  text-decoration: ${(props) => (props.$completed ? "line-through" : "none")};
   color: ${(props) =>
-    props.$completed ? 'var(--color-fg-muted)' : 'var(--color-fg-default)'};
+    props.$completed ? "var(--color-fg-muted)" : "var(--color-fg-default)"};
   word-break: break-word;
 `;
 
@@ -116,12 +122,12 @@ export function ModuleCard({
   onDeleteClick,
   onToggleComplete,
 }: ModuleCardProps) {
-  const showCompleteToggle = module.key === 'tasks';
+  const showCompleteToggle = module.key === "tasks";
 
   return (
     <Card>
       <CardHeader>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
           <CardTitle>{module.title}</CardTitle>
         </div>
         <Button

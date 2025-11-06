@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabaseClient';
-import { Profile } from '@/types';
+import { createContext, useContext, useEffect, useState } from "react";
+import { User, Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabaseClient";
+import { Profile } from "@/types";
 
 interface AuthContextType {
   user: User | null;
@@ -24,7 +24,7 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };
@@ -66,16 +66,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadProfile = async (userId: string) => {
     try {
+      // Try to get existing profile
       const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
 
       if (error) throw error;
-      setProfile(data);
+
+      // If profile doesn't exist, create it
+      if (!data) {
+        const { data: userData } = await supabase.auth.getUser();
+        const email = userData?.user?.email || "";
+        const displayName = email.split("@")[0];
+
+        const { data: newProfile, error: insertError } = await supabase
+          .from("profiles")
+          .insert({
+            id: userId,
+            email: email,
+            display_name: displayName,
+          } as any)
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+
+        // Create default module preferences
+        const { data: modules } = await supabase
+          .from("modules_definitions")
+          .select("key");
+
+        if (modules) {
+          const modulePreferences = modules.map(
+            (module: any, index: number) => ({
+              user_id: userId,
+              module_key: module.key,
+              visible: true,
+              position: index,
+            })
+          );
+
+          await supabase.from("user_modules").insert(modulePreferences as any);
+        }
+
+        setProfile(newProfile as Profile);
+      } else {
+        setProfile(data as Profile);
+      }
     } catch (error) {
-      console.error('Error loading profile:', error);
+      console.error("Error loading profile:", error);
     } finally {
       setLoading(false);
     }

@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button, Box, Text } from '@primer/react';
+import { useState } from "react";
+import { Button, Box, Text } from "@primer/react";
 import {
   CalendarIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-} from '@primer/octicons-react';
+} from "@primer/octicons-react";
 import {
   format,
   startOfMonth,
@@ -16,10 +16,10 @@ import {
   isSameDay,
   addMonths,
   subMonths,
-} from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import styled from 'styled-components';
-import { formatDateDisplay } from '@/lib/date';
+} from "date-fns";
+import { ptBR } from "date-fns/locale";
+import styled from "styled-components";
+import { formatDateDisplay } from "@/lib/date";
 
 const DatePickerContainer = styled.div`
   position: relative;
@@ -29,10 +29,14 @@ const DateButton = styled(Button)`
   display: flex;
   align-items: center;
   gap: var(--space-2);
+
+  svg {
+    margin-right: 4px;
+  }
 `;
 
 const Popover = styled(Box)<{ $isOpen: boolean }>`
-  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
+  display: ${(props) => (props.$isOpen ? "block" : "none")};
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
@@ -76,19 +80,19 @@ const DayButton = styled(Button)<{
   font-size: 13px;
   border-radius: var(--radius-1);
   background: ${(props) =>
-    props.$isSelected ? 'var(--color-accent-emphasis)' : 'transparent'};
+    props.$isSelected ? "var(--color-accent-emphasis)" : "transparent"};
   color: ${(props) =>
     props.$isSelected
-      ? '#ffffff'
+      ? "#ffffff"
       : props.$isCurrentMonth
-      ? 'var(--color-fg-default)'
-      : 'var(--color-fg-muted)'};
+      ? "var(--color-fg-default)"
+      : "var(--color-fg-muted)"};
 
   &:hover {
     background: ${(props) =>
       props.$isSelected
-        ? 'var(--color-accent-emphasis)'
-        : 'var(--color-canvas-subtle)'};
+        ? "var(--color-accent-emphasis)"
+        : "var(--color-canvas-subtle)"};
   }
 `;
 
@@ -142,7 +146,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
             <ChevronLeftIcon />
           </Button>
           <Text fontWeight="semibold">
-            {format(currentMonth, 'MMMM yyyy', { locale: ptBR })}
+            {format(currentMonth, "MMMM yyyy", { locale: ptBR })}
           </Text>
           <Button size="small" variant="invisible" onClick={handleNextMonth}>
             <ChevronRightIcon />
@@ -150,7 +154,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
         </CalendarHeader>
 
         <CalendarGrid>
-          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
+          {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((day) => (
             <DayHeader key={day}>{day}</DayHeader>
           ))}
 
@@ -163,7 +167,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
               $isCurrentMonth={isSameMonth(day, currentMonth)}
               onClick={() => handleDateSelect(day)}
             >
-              {format(day, 'd')}
+              {format(day, "d")}
             </DayButton>
           ))}
         </CalendarGrid>

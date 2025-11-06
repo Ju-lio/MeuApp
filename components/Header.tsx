@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Header as PrimerHeader,
   Avatar,
   Button,
   ActionMenu,
   ActionList,
-} from '@primer/react';
-import { ThreeBarsIcon, SignOutIcon, PersonIcon } from '@primer/octicons-react';
-import { useAuth } from '@/lib/auth-context';
-import styled from 'styled-components';
+} from "@primer/react";
+import { ThreeBarsIcon, SignOutIcon, PersonIcon } from "@primer/octicons-react";
+import { useAuth } from "@/lib/auth-context";
+import styled from "styled-components";
 
 const StyledHeader = styled(PrimerHeader)`
   background: var(--color-canvas-default);
@@ -18,7 +18,7 @@ const StyledHeader = styled(PrimerHeader)`
   padding: var(--space-3);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
   box-shadow: var(--shadow-sm);
 `;
 
@@ -46,6 +46,11 @@ const RightSection = styled.div`
   display: flex;
   align-items: center;
   gap: var(--space-2);
+
+  /* Force ActionMenu overlay to appear on top */
+  [data-overlay-container] {
+    z-index: 1001 !important;
+  }
 `;
 
 interface HeaderProps {
@@ -75,9 +80,9 @@ export function Header({ onMenuClick }: HeaderProps) {
             <ActionMenu.Anchor>
               <Button variant="invisible" aria-label="User menu">
                 <Avatar
-                  src={profile?.avatar_url || undefined}
+                  src={(profile?.avatar_url || "") as string}
                   size={32}
-                  alt={profile?.display_name || 'User'}
+                  alt={profile?.display_name ?? "User"}
                 />
               </Button>
             </ActionMenu.Anchor>
